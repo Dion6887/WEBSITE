@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #a06cd5, #6247aa);
+      transition: background 0.5s ease;
+    }
+
+    .container {
+      position: relative;
+      width: 380px;
+      height: 520px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: all 0.5s ease;
+    }
+
+    .form-box {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      padding: 40px;
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .form-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-box {
+      position: relative;
+      margin: 20px 0;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .input-box label {
+      position: absolute;
+      top: -8px;
+      left: 12px;
+      background: #fff;
+      font-size: 12px;
+      padding: 0 5px;
+      color: #777;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #6247aa;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #4a3791;
+    }
+
+    .toggle-text {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .toggle-text a {
+      color: #6247aa;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Sliding animation logic */
+    .signup-box {
+      transform: translateX(100%);
+    }
+
+    .container.active .login-box {
+      transform: translateX(-100%);
+    }
+
+    .container.active .signup-box {
+      transform: translateX(0%);
+    }
+
+    /* Welcome screen */
+    .welcome {
+      text-align: center;
+      color: #fff;
+      font-size: 1.6rem;
+      background: rgba(0,0,0,0.3);
+      padding: 40px;
+      border-radius: 20px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #fff;
+      color: #6247aa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      margin-bottom: 10px;
+    }
+
+    .welcome button {
+      width: auto;
+      padding: 10px 25px;
+      background: #fff;
+      color: #6247aa;
+      border-radius: 6px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .welcome button:hover {
+      background: #eee;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #fff;
+      color: #333;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.4s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      border-left: 6px solid #4CAF50;
+    }
+
+    .toast.error {
+      border-left: 6px solid #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="formContainer">
+    <div class="form-box login-box">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <div class="input-box">
+          <label>Email</label>
+          <input type="email" id="loginEmail" required>
+        </div>
+        <div class="input-box">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <button type="submit">Login</button>
+        <div class="toggle-text">
+          Don’t have an account? <a id="showSignup">Sign up</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="form-box signup-box">
+      <h2>Sign Up</h2>
+      <form id="signupForm">
+        <div class="input-box">
+          <label>Full Name</label>
+          <input type="text" id="signupName" required>
+        </div>
+        <div class="input-box">
+          <label>Email</label>
+          <input type="email" id="signupEmail" required>
+        </div>
+        <div class="input-box">
+          <label>Password</label>
+          <input type="password" id="signupPassword" required>
+        </div>
+        <div class="input-box">
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPassword" required>
+        </div>
+        <button type="submit">Sign Up</button>
+        <div class="toggle-text">
+          Already have an account? <a id="showLogin">Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="welcome" id="welcomeMessage">
+    <div class="avatar" id="avatar"></div>
+    <h2 id="welcomeText"></h2>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const container = document.getElementById('formContainer');
+    const showSignup = document.getElementById('showSignup');
+    const showLogin = document.getElementById('showLogin');
+    const signupForm = document.getElementById('signupForm');
+    const loginForm = document.getElementById('loginForm');
+    const welcomeMessage = document.getElementById('welcomeMessage');
+    const welcomeText = document.getElementById('welcomeText');
+    const avatar = document.getElementById('avatar');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const toast = document.getElementById('toast');
+
+    // Toggle between forms
+    showSignup.addEventListener('click', () => container.classList.add('active'));
+    showLogin.addEventListener('click', () => container.classList.remove('active'));
+
+    // Toast Notification
+    function showToast(message, type = "success") {
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Signup logic
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        showToast('Passwords do not match!', 'error');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const userExists = users.find(u => u.email === email);
+
+      if (userExists) {
+        showToast('User already exists! Please log in.', 'error');
+        container.classList.remove('active');
+      } else {
+        users.push({ name, email, password });
+        localStorage.setItem('users', JSON.stringify(users));
+        showToast('Account created successfully!');
+        container.classList.remove('active');
+      }
+
+      signupForm.reset();
+    });
+
+    // Login logic
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const user = users.find(u => u.email === email && u.password === password);
+
+      if (user) {
+        document.body.style.background = "linear-gradient(135deg, #6a4fc8, #8360c3)";
+        container.style.display = 'none';
+        welcomeMessage.style.display = 'flex';
+        const firstName = user.name.split(' ')[0];
+        const initials = firstName.charAt(0).toUpperCase();
+        avatar.textContent = initials;
+        welcomeText.textContent = `Welcome, ${firstName}!`;
+        showToast('Login successful!');
+      } else {
+        showToast('Invalid email or password!', 'error');
+      }
+
+      loginForm.reset();
+    });
+
+    // Logout logic
+    logoutBtn.addEventListener('click', () => {
+      container.style.display = 'block';
+      welcomeMessage.style.display = 'none';
+      document.body.style.background = "linear-gradient(135deg, #a06cd5, #6247aa)";
+      showToast('Logged out successfully!');
+    });
+  </script>
+</body>
+</html>
